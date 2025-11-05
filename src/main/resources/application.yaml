@@ -1,3 +1,70 @@
 spring:
   application:
     name: rate-limiter-service-api
+
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 2000
+      jedis:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1
+
+# Rate Limiter Configuration
+rate-limiter:
+  # Enable/disable rate limiting globally
+  enabled: true
+
+  # Default algorithm: TOKEN_BUCKET or SLIDING_WINDOW
+  default-algorithm: TOKEN_BUCKET
+
+  # Default rate limit (requests per window)
+  default-limit: 100
+
+  # Default time window in seconds
+  default-window-seconds: 60
+
+  # Redis key prefix
+  redis-key-prefix: rate_limiter
+
+  # Redis key TTL in seconds (for cleanup)
+  redis-key-ttl: 3600
+
+  # Include rate limit info in response headers
+  include-headers: true
+
+  # Custom configurations per endpoint pattern
+  endpoints:
+    # Example: Strict limits for authentication endpoints
+    "/api/auth/**":
+      algorithm: SLIDING_WINDOW
+      limit: 5
+      window-seconds: 60
+      enabled: true
+      key-resolver: IP
+
+    # Example: Generous limits for public read endpoints
+    "/api/public/**":
+      algorithm: TOKEN_BUCKET
+      limit: 1000
+      window-seconds: 3600
+      burst-capacity: 1500
+      enabled: true
+      key-resolver: IP
+
+# Logging Configuration
+logging:
+  level:
+    com.swiftbeard.rate_limiter_service_api: DEBUG
+    org.springframework.data.redis: INFO
+
+# Server Configuration
+server:
+  port: 8080
