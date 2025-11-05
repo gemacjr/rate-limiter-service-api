@@ -35,3 +35,13 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Mac ###
+.DS_Store
+
+### Logs ###
+*.log
+
+### Application specific ###
+application-local.yaml
+application-dev.yaml
